@@ -435,7 +435,7 @@ export default function PresidentTeamsView() {
                               ? "Leader"
                               : isAccepted
                                 ? "Accepted"
-                                : "Pending"}
+                                : "Request Sent"}
                           </span>
                         </div>
 
