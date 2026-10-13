@@ -19,6 +19,13 @@ async function main() {
     env["SERVICE_ROLE_KEY"]
   );
 
+  // Fetch event
+  const { data: event } = await supabase
+    .from("events")
+    .select("id, slug")
+    .eq("slug", "debug-decrypt-3.0")
+    .maybeSingle();
+
   const [
     { data: teamsData },
     { data: membersData },
@@ -26,15 +33,17 @@ async function main() {
     { data: registrationsData },
     { data: r1Data },
   ] = await Promise.all([
-    supabase.from("teams").select("*").order("created_at", { ascending: false }),
+    supabase
+      .from("teams")
+      .select("*")
+      .order("created_at", { ascending: false }),
     supabase.from("team_members").select("*"),
     supabase
       .from("profiles")
-      .select("id, username, display_name, avatar_url, branch, section, year"),
+      .select("id, username, display_name, avatar_url, branch, year"),
     supabase
-      .from("event_registrations")
-      .select("user_id, phone, college_id, branch, section, year")
-      .eq("event_slug", "debug-decrypt-3.0"),
+      .from("registrations")
+      .select("profile_id, team_id, phone, college_id, year, expectations, status"),
     supabase
       .from("round1_sessions")
       .select("user_id, status, score, max_score, submitted_at, strike_count"),
@@ -43,7 +52,7 @@ async function main() {
   const { data: usersData } = await supabase.auth.admin.listUsers({ perPage: 1000 });
   const emailMap = new Map((usersData?.users || []).map((u) => [u.id, u.email || ""]));
   const profileMap = new Map((profilesData || []).map((p) => [p.id, p]));
-  const regMap = new Map((registrationsData || []).map((r) => [r.user_id, r]));
+  const regMap = new Map((registrationsData || []).map((r) => [r.profile_id, r]));
   const r1Map = new Map((r1Data || []).map((r) => [r.user_id, r]));
 
   const membersByTeam = new Map();
@@ -104,10 +113,29 @@ async function main() {
     const leaderReg = regMap.get(t.leader_id);
     const leaderEmail = emailMap.get(t.leader_id) || "";
 
+    let leaderBranch = leaderProf?.branch || "";
+    let leaderSection = "";
+    if (leaderReg?.expectations) {
+      const bMatch = leaderReg.expectations.match(/Branch:\s*([^|]+)/i);
+      const sMatch = leaderReg.expectations.match(/Section:\s*(.+)/i);
+      if (bMatch) leaderBranch = bMatch[1].trim();
+      if (sMatch) leaderSection = sMatch[1].trim();
+    }
+
     const memberDetails = rawMembers.map((m) => {
       const p = profileMap.get(m.profile_id);
       const r = regMap.get(m.profile_id);
       const email = emailMap.get(m.profile_id) || "";
+
+      let memberBranch = p?.branch || "";
+      let memberSection = "";
+      if (r?.expectations) {
+        const bMatch = r.expectations.match(/Branch:\s*([^|]+)/i);
+        const sMatch = r.expectations.match(/Section:\s*(.+)/i);
+        if (bMatch) memberBranch = bMatch[1].trim();
+        if (sMatch) memberSection = sMatch[1].trim();
+      }
+
       return {
         id: m.profile_id,
         isLeader: m.profile_id === t.leader_id,
@@ -117,8 +145,8 @@ async function main() {
         email,
         phone: r?.phone || "",
         rollNo: r?.college_id || "",
-        branch: r?.branch || p?.branch || "",
-        section: r?.section || p?.section || "",
+        branch: memberBranch,
+        section: memberSection,
         year: r?.year || p?.year || "",
       };
     });
@@ -161,8 +189,8 @@ async function main() {
       escapeCsv(leaderEmail),
       escapeCsv(leaderReg?.phone || ""),
       escapeCsv(leaderReg?.college_id || ""),
-      escapeCsv(leaderReg?.branch || leaderProf?.branch || ""),
-      escapeCsv(leaderReg?.section || leaderProf?.section || ""),
+      escapeCsv(leaderBranch),
+      escapeCsv(leaderSection),
       escapeCsv(leaderReg?.year || leaderProf?.year || ""),
       escapeCsv(m2?.name || ""),
       escapeCsv(m2 ? "@" + m2.username : ""),
