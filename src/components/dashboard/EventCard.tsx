@@ -164,7 +164,7 @@ export default function EventCard({
             />
             {date} ·{" "}
             {event.slug === "web-lumina-2026"
-              ? "Schedule to be announced"
+              ? "24 Oct 2026"
               : "10:00 AM"}
           </span>
           <span className="inline-flex items-center gap-1.5">
