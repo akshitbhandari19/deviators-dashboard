@@ -425,23 +425,27 @@ export default function EventDashboardPage({
 
             {/* Navigation Tabs */}
             <div className="flex scrollbar-none overflow-x-auto rounded-2xl border border-white/10 bg-[#0a0e19] p-1.5 shadow-md">
-              {[
-                {
-                  id: "details",
-                  label: "Details",
-                  icon: InformationCircleIcon,
-                },
-                {
-                  id: "announcements",
-                  label: `Announcements (${event.announcements.length})`,
-                  icon: Notification01Icon,
-                },
-                { id: "timeline", label: "Timeline", icon: Calendar03Icon },
-                { id: "prizes", label: "Prizes", icon: Medal01Icon },
-                { id: "rules", label: "Rules", icon: Shield01Icon },
-                { id: "faqs", label: "FAQs", icon: HelpCircleIcon },
-                { id: "sponsors", label: "Sponsors", icon: SparklesIcon },
-              ].map((tab) => (
+               {[
+                 {
+                   id: "details",
+                   label: "Details",
+                   icon: InformationCircleIcon,
+                 },
+                 ...(slug === "web-lumina" || slug === "web-lumina-2026"
+                   ? []
+                   : [
+                       {
+                         id: "announcements",
+                         label: `Announcements (${event.announcements.length})`,
+                         icon: Notification01Icon,
+                       },
+                       { id: "timeline", label: "Timeline", icon: Calendar03Icon },
+                     ]),
+                 { id: "prizes", label: "Prizes", icon: Medal01Icon },
+                 { id: "rules", label: "Rules", icon: Shield01Icon },
+                 { id: "faqs", label: "FAQs", icon: HelpCircleIcon },
+                 { id: "sponsors", label: "Sponsors", icon: SparklesIcon },
+               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
@@ -758,25 +762,31 @@ export default function EventDashboardPage({
                     </p>
                   </div>
 
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    {event.prizes.map((p) => (
-                      <div
-                        key={p.rank}
-                        className={`rounded-2xl border p-5 ${p.tone}`}
-                      >
-                        <span className="font-mono text-xs font-bold tracking-wider uppercase">
-                          {p.rank}
-                        </span>
-                        <h4 className="mt-1 text-base font-extrabold text-white">
-                          {p.title}
-                        </h4>
-                        <p className="font-heading mt-2 text-3xl font-black text-white">
-                          {p.reward}
-                        </p>
-                        <p className="mt-3 text-xs text-white/70">{p.desc}</p>
-                      </div>
-                    ))}
-                  </div>
+                   {slug === "web-lumina" || slug === "web-lumina-2026" ? (
+                     <div className="rounded-2xl border border-white/10 bg-black/30 p-8 text-center text-white/60">
+                       Revealing soon
+                     </div>
+                   ) : (
+                     <div className="grid gap-4 sm:grid-cols-3">
+                       {event.prizes.map((p) => (
+                         <div
+                           key={p.rank}
+                           className={`rounded-2xl border p-5 ${p.tone}`}
+                         >
+                           <span className="font-mono text-xs font-bold tracking-wider uppercase">
+                             {p.rank}
+                           </span>
+                           <h4 className="mt-1 text-base font-extrabold text-white">
+                             {p.title}
+                           </h4>
+                           <p className="font-heading mt-2 text-3xl font-black text-white">
+                             {p.reward}
+                           </p>
+                           <p className="mt-3 text-xs text-white/70">{p.desc}</p>
+                         </div>
+                       ))}
+                     </div>
+                   )}
 
                   <div className="border-t border-white/[0.08] pt-6">
                     <h4 className="font-heading text-sm font-bold text-white">
@@ -857,8 +867,13 @@ export default function EventDashboardPage({
                     </p>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    {event.sponsors.map((s) => (
+                   {slug === "web-lumina" || slug === "web-lumina-2026" ? (
+                     <div className="rounded-2xl border border-white/10 bg-black/30 p-8 text-center text-white/60">
+                       Coming soon
+                     </div>
+                   ) : (
+                     <div className="grid gap-5 sm:grid-cols-2">
+                       {event.sponsors.map((s) => (
                       <a
                         key={s.name}
                         href={s.website}
@@ -898,11 +913,12 @@ export default function EventDashboardPage({
                             className="transition-transform group-hover:translate-x-1"
                           />
                         </div>
-                      </a>
-                    ))}
-                  </div>
-                </div>
-              )}
+                       </a>
+                     ))}
+                   </div>
+                   )}
+                 </div>
+               )}
             </div>
 
             {/* Bottom Closing Callout */}

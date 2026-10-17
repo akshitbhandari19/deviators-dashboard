@@ -317,11 +317,12 @@ export default function DashboardPage() {
               )}
 
               {tab === "my-events" && (
-                <MyEvents
-                  events={events}
-                  registrations={regs}
-                  onWithdraw={handleWithdraw}
-                />
+                 <MyEvents
+                   events={events}
+                   registrations={regs}
+                   onWithdraw={handleWithdraw}
+                   profileName={profile?.displayName}
+                 />
               )}
 
               {tab === "invites" && (
